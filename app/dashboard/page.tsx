@@ -66,7 +66,6 @@ export default async function DashboardPage() {
   const dueContacts = dueFollowUps(contacts)
 
   const steps = gettingStartedSteps({
-    hasAbout: !!(profile?.headline || profile?.prompts.length),
     hasAnswers: !!student,
     hasActedOnMatch: saved > 0 || contactedIds.size > 0,
     contacts: contacts.length,

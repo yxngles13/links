@@ -1,12 +1,9 @@
 // lib/student-profile.ts
-// Reads for the public student profile (student_public_profiles) and its
-// photo / resume in the private "profile-files" bucket.
+// Reads for student_public_profiles. The public profile UI is gone; the row
+// still holds the name, old prompt answers and reminder_seen_at.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isMissingTable } from '@/components/MigrationNotice'
 import type { PromptAnswer } from '@/lib/profile'
-
-export const PROFILE_BUCKET = 'profile-files'
-export const PROFILE_MIGRATION = 'supabase/migrations/20261020000000_student_public_profiles.sql'
 
 export type PublicProfile = {
   user_id: string
@@ -39,18 +36,4 @@ export async function getPublicProfile(
 function cleanPrompts(value: unknown): PromptAnswer[] {
   if (!Array.isArray(value)) return []
   return value.filter((p): p is PromptAnswer => typeof p?.key === 'string' && typeof p?.answer === 'string')
-}
-
-// The bucket is private; pages render links that work for an hour.
-export async function signedFileUrls(
-  supabase: SupabaseClient,
-  profile: Pick<PublicProfile, 'photo_path' | 'resume_path'> | null
-): Promise<{ photoUrl: string | null; resumeUrl: string | null }> {
-  const sign = async (path: string | null | undefined) => {
-    if (!path) return null
-    const { data } = await supabase.storage.from(PROFILE_BUCKET).createSignedUrl(path, 60 * 60)
-    return data?.signedUrl ?? null
-  }
-  const [photoUrl, resumeUrl] = await Promise.all([sign(profile?.photo_path), sign(profile?.resume_path)])
-  return { photoUrl, resumeUrl }
 }

@@ -1,16 +1,12 @@
 // app/profile/page.tsx
-// Your own profile. The top half is what other signed-in users see (see
-// /profile/[id]); the "What you want to work on" section is the old
-// onboarding form and stays private.
+// Your own profile: the matching answers (the old onboarding form). Only you
+// see this.
 import AppNav from '@/components/AppNav'
-import ProfileHeader from '@/components/ProfileHeader'
 import ProfileReminder from '@/components/ProfileReminder'
 import SubmitButton from '@/components/SubmitButton'
-import { displayName, requireUser } from '@/lib/auth'
+import { requireUser } from '@/lib/auth'
 import { OUT_OF_CREDITS } from '@/lib/credits'
-import { MAX_ANSWER_LENGTH, MAX_HEADLINE_LENGTH, MAX_PROMPTS, PROFILE_PROMPTS } from '@/lib/profile'
-import { getPublicProfile, PROFILE_MIGRATION, signedFileUrls } from '@/lib/student-profile'
-import { saveAbout, saveMatchingAnswers } from './actions'
+import { saveMatchingAnswers } from './actions'
 
 const HOURS = [
   { value: 2, label: '1–3' },
@@ -23,18 +19,11 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const { error, saved } = await searchParams
   const { supabase, user } = await requireUser()
 
-  const [{ profile, missing }, { data: answers }] = await Promise.all([
-    getPublicProfile(supabase, user.id),
-    supabase
-      .from('student_profiles')
-      .select('major, academic_year, research_interests, technical_skills, coursework, career_goals, weekly_availability_hours')
-      .eq('user_id', user.id)
-      .maybeSingle(),
-  ])
-  const { photoUrl, resumeUrl } = await signedFileUrls(supabase, profile)
-  const name = profile?.full_name || displayName(user)
-  // Always three rows; empty ones are ignored on save.
-  const promptRows = Array.from({ length: MAX_PROMPTS }, (_, i) => profile?.prompts[i] ?? { key: '', answer: '' })
+  const { data: answers } = await supabase
+    .from('student_profiles')
+    .select('major, academic_year, research_interests, technical_skills, coursework, career_goals, weekly_availability_hours')
+    .eq('user_id', user.id)
+    .maybeSingle()
 
   return (
     <>
@@ -42,89 +31,6 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       <ProfileReminder />
       <main className="page" style={{ maxWidth: 960 }}>
         {error ? <div className="alert" role="alert">{error}</div> : null}
-        {missing ? (
-          <div className="notice" style={{ marginBottom: 20 }}>
-            <div className="label" style={{ marginBottom: 8 }}>Setup needed</div>
-            <p className="body-copy">
-              Profiles need their database table. Run <code>{PROFILE_MIGRATION}</code> in the Supabase SQL Editor, then reload
-              this page. Your matching answers below still work.
-            </p>
-          </div>
-        ) : null}
-
-        <ProfileHeader
-          name={name}
-          headline={profile?.headline ?? null}
-          photoUrl={photoUrl}
-          resumeUrl={resumeUrl}
-          linkedin={profile?.linkedin_url ?? null}
-          github={profile?.github_url ?? null}
-        />
-
-        <section aria-labelledby="about-title" className="card profile-section">
-          <div className="head-row">
-            <h2 id="about-title">About you</h2>
-            <span className="meta">Anyone signed in to Links can see this part.</span>
-          </div>
-          {saved === 'about' ? <p className="saved-note" role="status">Saved.</p> : null}
-
-          <form action={saveAbout} className="form">
-            <div className="form-row">
-              <div className="field">
-                <label htmlFor="full_name">Name</label>
-                <input id="full_name" name="full_name" required defaultValue={name} className="input" />
-              </div>
-              <div className="field">
-                <label htmlFor="headline">Headline</label>
-                <input id="headline" name="headline" maxLength={MAX_HEADLINE_LENGTH} placeholder="CS junior into ML for healthcare" defaultValue={profile?.headline ?? ''} className="input" />
-              </div>
-            </div>
-
-            <fieldset className="field">
-              <legend>Pick {MAX_PROMPTS} questions and answer in a line</legend>
-              <div className="prompt-edit">
-                {promptRows.map((p, i) => (
-                  <div key={i} className="prompt-edit-row">
-                    <select name="prompt_key" aria-label={`Question ${i + 1}`} defaultValue={p.key} className="input">
-                      <option value="">Choose a question…</option>
-                      {PROFILE_PROMPTS.map((q) => <option key={q.key} value={q.key}>{q.text}</option>)}
-                    </select>
-                    <input name="prompt_answer" aria-label={`Answer ${i + 1}`} maxLength={MAX_ANSWER_LENGTH} defaultValue={p.answer} placeholder="Your answer" className="input" />
-                  </div>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="form-row">
-              <div className="field">
-                <label htmlFor="linkedin_url">LinkedIn</label>
-                <input id="linkedin_url" name="linkedin_url" type="url" placeholder="https://www.linkedin.com/in/…" defaultValue={profile?.linkedin_url ?? ''} className="input" />
-              </div>
-              <div className="field">
-                <label htmlFor="github_url">GitHub</label>
-                <input id="github_url" name="github_url" type="url" placeholder="https://github.com/…" defaultValue={profile?.github_url ?? ''} className="input" />
-              </div>
-            </div>
-
-            <div className="form-row">
-              <div className="field">
-                <label htmlFor="photo">Photo {profile?.photo_path ? '(choose a file to replace it)' : ''}</label>
-                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" className="input" />
-                <p className="hint">JPEG, PNG or WebP, up to 1.5 MB.</p>
-              </div>
-              <div className="field">
-                <label htmlFor="resume">Resume {profile?.resume_path ? '(choose a file to replace it)' : ''}</label>
-                <input id="resume" name="resume" type="file" accept="application/pdf" className="input" />
-                <p className="hint">PDF, up to 2.5 MB. Anyone signed in to Links can see this, so leave off your phone number and home address.</p>
-              </div>
-            </div>
-
-            <div>
-              <SubmitButton pendingText="Saving…">Save profile</SubmitButton>
-            </div>
-          </form>
-        </section>
-
         <section id="matching" aria-labelledby="matching-title" className="card profile-section" style={{ scrollMarginTop: 24 }}>
           <div className="head-row">
             <h2 id="matching-title">

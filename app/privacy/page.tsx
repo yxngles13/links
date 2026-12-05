@@ -7,7 +7,7 @@ import { Brand } from '@/components/AppNav'
 
 export const metadata: Metadata = { title: 'Privacy policy · Links' }
 
-const UPDATED = 'November 23, 2026'
+const UPDATED = 'December 5, 2026'
 const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -34,8 +34,8 @@ export default function PrivacyPage() {
           <li>Your email, name and password (passwords are handled by our authentication provider and never visible to us).</li>
           <li>Your matching answers: major, year, interests, skills, coursework, goals and availability. Only you see these.</li>
           <li>
-            Your public profile: photo, name, headline, personality answers, resume, and LinkedIn and GitHub links. Anyone signed in to Links
-            can see these.
+            If you filled in the profile Links used to have (photo, headline, personality answers, resume, and LinkedIn and GitHub links), it&apos;s
+            still stored, and only you can see it. Your headline and personality answers still help find your matches.
           </li>
           <li>Contacts you add to your network: name, role, company, how you met, tags, notes, an optional LinkedIn URL, and the interactions you log.</li>
         </ul>

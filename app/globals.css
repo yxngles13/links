@@ -524,29 +524,12 @@ textarea.draft-area { width: 100%; font: inherit; font-size: 15px; line-height: 
 .timeline-note { margin-top: 3px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
 .card-lilac .details > summary.btn { display: inline-flex; }
 
-/* ---------- Profile (own and public) ---------- */
-.profile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 24px; }
-.profile-photo { width: 104px; height: 104px; border-radius: 30px; object-fit: cover; flex-shrink: 0; }
-.initials-tile.profile-photo { font-size: 38px; }
-.profile-head > div { min-width: 0; flex: 1 1 220px; }
-.profile-head h1 { margin: 0 0 6px; font-family: var(--display); font-weight: 600; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; overflow-wrap: anywhere; }
-.profile-head .lead { margin: 0 0 14px; }
-.profile-links { display: flex; flex-wrap: wrap; gap: 8px; }
-.profile-links a.pill { text-decoration: none; font-weight: 700; color: var(--ink); }
-.prompt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 20px; }
-.prompt-card .label { color: var(--ink); margin-bottom: 8px; }
-.prompt-card .prompt-answer { font-family: var(--display); font-weight: 500; font-size: 22px; line-height: 1.25; overflow-wrap: anywhere; }
+/* ---------- Profile ---------- */
 .profile-section { margin-top: 20px; }
 .profile-section .head-row { margin-bottom: 20px; align-items: baseline; }
 .profile-section h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 24px; }
 .profile-section .head-row .meta { max-width: 52ch; }
 .saved-note { display: inline-block; margin: 0 0 20px; padding: 6px 14px; border-radius: var(--radius-pill); background: var(--mint); color: var(--mint-ink); font-weight: 700; font-size: 14px; }
-.prompt-edit { display: flex; flex-direction: column; gap: 12px; }
-.prompt-edit-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px 12px; padding: 14px; border-radius: 22px; background: var(--lilac); }
-.prompt-edit-row:nth-child(2) { background: var(--mint); }
-.prompt-edit-row:nth-child(3) { background: var(--peach); }
-input[type="file"].input { padding: 6px 12px; line-height: 30px; }
-input[type="file"].input::file-selector-button { margin-right: 12px; min-height: 32px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--lilac); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 
 /* ---------- Public pages: landing, login, privacy ---------- */
 .land-hero { margin: 8px var(--gutter) 0; padding: clamp(40px, 7vw, 88px) clamp(24px, 5vw, 64px); border-radius: 32px; background: var(--peach); color: var(--ink); }
