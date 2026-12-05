@@ -37,7 +37,7 @@ export async function signup(formData: FormData) {
   // waiting for it, regardless of that dashboard setting.
   const origin = (await headers()).get('origin')
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: formData.get('email') as string,
     password: formData.get('password') as string,
     options: {
@@ -48,13 +48,24 @@ export async function signup(formData: FormData) {
     },
   })
 
+  // Supabase allows one account per email; point repeat signups at sign in.
+  if (error?.code === 'user_already_exists') {
+    redirect(`/login?error=${encodeURIComponent('An account with that email already exists. Sign in with your password instead.')}`)
+  }
   if (error) {
     redirect(`/login?error=${encodeURIComponent(error.message)}`)
   }
 
-  // Supabase's default project settings require email confirmation before
-  // a session exists — so right after signup there usually isn't a logged-in
-  // session yet. Send them to a "check your email" state rather than
-  // straight to onboarding, which would just bounce them back to /login.
+  // With "Confirm email" turned off in Supabase, signUp returns a session
+  // and no email is sent (the built-in sender is capped at ~2 an hour), so
+  // go straight in.
+  if (data.session) {
+    revalidatePath('/', 'layout')
+    redirect('/dashboard')
+  }
+
+  // Confirmation is on: there's no session until they click the emailed
+  // link. Send them to a "check your email" state rather than straight to
+  // the dashboard, which would just bounce them back to /login.
   redirect('/login?message=Check your email to confirm your account')
 }
