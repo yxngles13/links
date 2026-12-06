@@ -1,100 +1,44 @@
 # Links
 
-Links helps Cal Poly Pomona students find the people who can open doors for them.
+**Find the people who can open doors for you.**
 
-- **Research matching.** Students fill out a short profile (major, coursework, skills, interests, goals). Links ranks CPP computer science professors by how closely their research overlaps, with a plain-language explanation for each match, questions to ask, and a draft outreach message.
-- **Network tracker.** Log the people you meet and every conversation you have with them. Links suggests questions for next time, drafts follow-ups, and reminds you when it's time to reach out again.
-- **Chrome extension.** The "+ Add to network" popup saves someone to your network from any page. On a LinkedIn profile it fills in their name, role, company, and URL for you.
+Links is built for Cal Poly Pomona students. It helps you find professors whose research fits your interests, and it keeps track of everyone you meet so you never forget to follow up.
 
-## Tech stack
+## What it does
 
-- [Next.js 16](https://nextjs.org) (App Router) with React 19 and Tailwind CSS 4
-- [Supabase](https://supabase.com) for auth and Postgres (pgvector for matching)
-- [Groq](https://groq.com) (`openai/gpt-oss-120b`) for match explanations, follow-up drafts, and LinkedIn parsing
-- [`@xenova/transformers`](https://github.com/xenova/transformers.js) (`all-MiniLM-L6-v2`) for embeddings. It runs locally, so embeddings need no API key.
-- Deployed on Vercel
+### Research matching
 
-## Getting started
+Tell Links about yourself: your major, classes, skills, interests and goals. It ranks professors by how closely their work overlaps with yours and explains each match in plain language.
 
-### 1. Install
+Every match comes with:
 
-```bash
-npm install
-```
+- **Why it's a fit:** what you and the professor have in common
+- **Questions to ask:** conversation starters based on their research
+- **A draft message:** an outreach email you can edit and send
 
-### 2. Configure environment
+You can also browse every professor and read about their research on your own.
 
-Create `.env.local` in the repo root:
+### Network tracker
 
-```bash
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
-SUPABASE_SERVICE_ROLE_KEY=...        # scripts only; never expose to the browser
-GROQ_API_KEY=...
+Keep everyone you meet in one place: people from career fairs, LinkedIn, class or anywhere else. For each person you can:
 
-# Optional
-NEXT_PUBLIC_CHROME_EXTENSION_URL=... # Chrome Web Store listing; shows the "Add to Chrome" buttons
-AI_CREDITS=on                        # turn on the daily AI credit limit (off by default)
-```
+- Log every conversation you have with them
+- Get suggested questions for next time
+- Get a follow-up message drafted for you
+- Set a reminder, so Links tells you when it's time to reach out again
 
-### 3. Set up the database
+The **Follow-ups** page lists everyone you're due to get back to.
 
-Apply the SQL files in `supabase/migrations/` to your Supabase project, in order. These files add to the base schema (`student_profiles`, `opportunities`, `match_recommendations`, `network_*`, and the `match_opportunities` function). They don't create it, so a fresh project needs those tables first.
+### Chrome extension
 
-The app keeps working when a migration hasn't been run yet. Features that depend on it show a notice or stay switched off.
+The **+ Add to network** button saves someone to your network from any web page. On a LinkedIn profile, it fills in their name, role, company and profile link for you.
 
-### 4. Seed data
+## How to use it
 
-```bash
-npx tsx scripts/seed-opportunities.ts   # professors + their embeddings
-npx tsx scripts/seed-demo-user.ts       # demo account with ready-made matches
-```
+1. **Sign up** and fill in your profile. It takes about two minutes.
+2. **Read your matches.** Open a professor to see why they fit, what to ask them and a message you can send.
+3. **Reach out.** Edit the draft until it sounds like you, then send it.
+4. **Keep track.** Add the people you meet to your network, log your conversations and follow up when Links reminds you.
+5. **Add people faster** with the Chrome extension while you browse LinkedIn.
 
-The demo account signs in as `demo@links-demo.com` / `links-demo-2026`. You can override these with `DEMO_EMAIL` and `DEMO_PASSWORD`. Both scripts are safe to re-run.
-
-The first embedding run downloads the model (about 23 MB) and caches it.
-
-### 5. Run
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## Scripts
-
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the dev server |
-| `npm run build` / `npm start` | Production build / serve |
-| `npm run lint` | ESLint |
-| `npm test` | Unit tests (`lib/**/*.test.ts`, Node's built-in test runner) |
-| `npx tsx scripts/test-generate-matches.ts` | Run the matching pipeline end to end against a throwaway user |
-| `node scripts/package-extension.mjs [app-url]` | Build the Chrome Web Store zip into `dist/` |
-
-## Project layout
-
-```
-app/          Routes: landing, login, onboarding, matches, professors, network, follow-ups, profile
-app/api/      Contacts API used by the Chrome extension
-components/   Shared UI
-lib/          Matching, embeddings, AI generation, credits, and their tests
-utils/        Supabase clients (browser, server, proxy)
-proxy.ts      Auth session refresh + route protection (must stay at the repo root)
-extension/    Chrome extension source (developer build)
-scripts/      Seeding, testing, and packaging scripts
-supabase/     SQL migrations
-```
-
-## How matching works
-
-1. `scripts/seed-opportunities.ts` embeds each professor's research areas and stores the vectors in `opportunities`.
-2. When a student saves their profile, `lib/matching.ts` embeds their answers with the same model (`lib/embeddings.ts`) and calls `match_opportunities` to rank every professor by similarity.
-3. For each match, `lib/generate-match-content.ts` asks Groq for an explanation, questions to ask, and an outreach draft. Results are cached in `match_recommendations`.
-
-## Chrome extension
-
-See [`extension/README.md`](extension/README.md) for loading it unpacked during development and for how it authenticates. In short, it reuses your normal Links session cookie, so it needs no separate login.
-
-To publish an update, run `node scripts/package-extension.mjs`. The command builds a store version locked to the production URL and removes the localhost permission and the options page.
+The more detail you put in your profile, the better your matches will be. You can update it anytime from the **Profile** page.
